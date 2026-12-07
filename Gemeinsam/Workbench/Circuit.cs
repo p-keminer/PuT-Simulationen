@@ -6,7 +6,11 @@ internal enum CableFault { Intact, Open, ScreenOpen, Intermittent, Short }
 internal sealed record Socket(string Id, string Signal, string? Shield = null);
 internal sealed record Cable(Socket A, Socket B, CableFault Fault = CableFault.Intact)
 {
-    public override string ToString() => $"{A.Id} ↔ {B.Id}";
+    public override string ToString() =>
+#if PUT4
+        FirstStep.IsNullModem(A, B) ? "Nullmodemkabel · PC ↔ First Step" :
+#endif
+        $"{A.Id} ↔ {B.Id}";
 }
 internal readonly record struct Edge(string A, string B, double Ohms);
 internal readonly record struct Source(string A, string B, double Volts, double Ohms, double MaxAmps, double SupplyVolts);
@@ -42,7 +46,7 @@ internal sealed record Output(double[] Samples, double Rate, bool Repeat, double
     }
 }
 
-internal sealed class Bench
+internal sealed partial class Bench
 {
     public static readonly IReadOnlyDictionary<string, Socket> Sockets = MakeSockets().ToDictionary(s => s.Id);
 
@@ -69,6 +73,9 @@ internal sealed class Bench
         yield return new("DMM A", "DMMA");
         yield return new("Widerstand A", "R-A");
         yield return new("Widerstand B", "R-B");
+#if PUT4
+        foreach (var pin in global::PuT3.FirstStep.Sockets) yield return pin;
+#endif
     }
 
     public readonly object Gate = new();
@@ -215,11 +222,17 @@ internal sealed class Bench
                 edges.Add(new("-15", pot, 2490 + Pots[i] * 10_000));
             }
         }
+#if PUT4
+        FirstStep.AddComponents(edges, sources);
+#endif
         return new(Wires(t), edges, sources, "AGND", loadLeds: Powered && Adapter && Jumpers[6] != 0);
     }
 
     private IEnumerable<(string A, string B)> Wires(double t)
     {
+#if PUT4
+        foreach (var wire in FirstStep.InternalWires()) yield return wire;
+#endif
         if (Adapter)
         {
             if (Jumpers[0] != 0) yield return ("DGND", "AGND");
@@ -236,6 +249,14 @@ internal sealed class Bench
         {
             if (!Adapter && (cable.A.Id.StartsWith('X') || cable.B.Id.StartsWith('X'))) continue;
             if (cable.Fault == CableFault.Open) continue;
+#if PUT4
+            if (global::PuT3.FirstStep.IsNullModem(cable.A, cable.B))
+            {
+                if (cable.Fault != CableFault.Intermittent || t % .4 < .2)
+                    foreach (var wire in global::PuT3.FirstStep.NullModemSignals) yield return wire;
+                continue;
+            }
+#endif
             if (cable.Fault != CableFault.Intermittent || t % .4 < .2)
                 yield return (cable.A.Signal, cable.B.Signal);
             if (cable.A.Shield is not { } a || cable.B.Shield is not { } b || cable.Fault == CableFault.ScreenOpen) continue;

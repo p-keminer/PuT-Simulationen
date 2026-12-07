@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "PuT-4 · Vorläufiges Übungsprofil",
+  "provenance": "Hypothetische Telegramme für die alte Vorlage WS 2025/26. Inhalt von c und Feldaufbau von F sind Modellannahmen.",
+  "serial": { "baudRate": 9600, "dataBits": 8, "parity": "none", "stopBits": "one", "flowControl": "none" },
+  "framing": { "mode": "fixedLength", "length": 1 },
+  "rules": [
+    { "match": "c", "reply": { "fields": [{ "source": "text", "value": "PT First Step V2" }], "endHex": "0D 0A" } },
+    { "match": "F", "reply": { "fields": [{ "source": "adcVolts", "channel": 0 }, { "source": "button" }], "separatorHex": "3B", "endHex": "0D 0A" } }
+  ]
+}

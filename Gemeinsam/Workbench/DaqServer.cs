@@ -23,6 +23,13 @@ internal sealed class DaqServer : IDisposable
     public ElectricalIssue? LastElectricalIssue { get; private set; }
 
     public void ClearElectricalIssue() => LastElectricalIssue = null;
+#if PUT4
+    public void ClearActivity()
+    {
+        LastActivity = LastAnalogReading = null;
+        ClearElectricalIssue();
+    }
+#endif
 
     public int BoundPort => ((IPEndPoint)listener.LocalEndpoint).Port;
 

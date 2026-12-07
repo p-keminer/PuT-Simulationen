@@ -8,15 +8,12 @@ import subprocess
 import threading
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
 class LabviewClient:
-    def __init__(self, label="AT1B"):
+    def __init__(self, label, build_dir):
         executable = Path(os.environ.get("LABVIEW_MCP_EXE", str(Path.home() / ".codex/tools/labview-mcp-v2.3.2/server/bin/LabVIEWMCP.exe")))
         if not executable.is_file():
             raise FileNotFoundError("Set LABVIEW_MCP_EXE to the installed LabVIEW MCP executable")
-        self.log = ROOT / "Nachweise" / (label + "_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
+        self.log = build_dir / "Nachweise" / (label + "_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
         self.log.mkdir(parents=True)
         self.err = (self.log / "server.stderr.log").open("w", encoding="utf-8")
         self.proc = subprocess.Popen([str(executable)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,

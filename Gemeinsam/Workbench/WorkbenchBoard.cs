@@ -14,7 +14,11 @@ namespace PuT3;
 internal sealed partial class WorkbenchWindow
 {
     private const double BoardWidth = 1120;
+#if PUT4
+    private const double BoardHeight = FirstStepTop + FirstStepHeight;
+#else
     private const double BoardHeight = 720;
+#endif
     private static readonly Brush PhotoInk = ColorOf("#172A2E");
     private static readonly Brush GlowingLed = ColorOf("#FF5F5A");
     private static readonly Brush LedReflection = ColorOf("#FFE4B0");
@@ -46,7 +50,7 @@ internal sealed partial class WorkbenchWindow
         using var pixels = Application.GetResourceStream(PackUri("Assets/steckwerkbank.png")).Stream;
         var bitmap = BitmapFrame.Create(pixels, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
         bitmap.Freeze();
-        var image = new Image { Source = bitmap, Width = BoardWidth, Height = BoardHeight, Stretch = Stretch.Fill,
+        var image = new Image { Source = bitmap, Width = BoardWidth, Height = 720, Stretch = Stretch.Fill,
             IsHitTestVisible = false };
         Place(board, image, 0, 0);
         Place(board, wires, 0, 0, 1);
@@ -67,6 +71,10 @@ internal sealed partial class WorkbenchWindow
 
         foreach (Socket pin in Bench.Sockets.Values)
         {
+#if PUT4
+            if (pin.Id.StartsWith("PT ", StringComparison.Ordinal) || pin.Id.StartsWith("PC ", StringComparison.Ordinal))
+                continue;
+#endif
             string[] parts = pin.Id.Split(' ');
             if (pin.Id.StartsWith("myDAQ", StringComparison.Ordinal))
             {
@@ -119,6 +127,9 @@ internal sealed partial class WorkbenchWindow
             Place(board, colorBand, point.X - 2, point.Y - 7, 1);
         }
         UpdateResistorBands(model.Resistance);
+#if PUT4
+        BuildFirstStep();
+#endif
     }
 
     private void UpdateResistorBands(double resistance)
@@ -185,7 +196,11 @@ internal sealed partial class WorkbenchWindow
         {
             int setting = model.Jumpers[index];
             caption.Text = $"{key} {options[setting]}";
+#if PUT4
+            button.ToolTip = exam.IsChecked == true ? $"{key} {options[setting]}" : $"{explanation} Stellung {options[setting]}.";
+#else
             button.ToolTip = $"{explanation} Stellung {options[setting]}.";
+#endif
             AutomationProperties.SetName(button, $"Steckbrücke {key}, {options[setting]}");
             shunt.Visibility = setting == 0 ? Visibility.Collapsed : Visibility.Visible;
             if (setting != 0)
@@ -205,12 +220,20 @@ internal sealed partial class WorkbenchWindow
             items.Add(item);
             menu.Items.Add(item);
         }
+#if PUT4
+        resetControls.Add(Update);
+        exam.Click += (_, _) => Update();
+#endif
         button.Click += (_, _) =>
         {
             if (explore.IsChecked == true)
             {
                 portTitle.Text = $"Steckbrücke {key}";
+#if PUT4
+                portDescription.Text = exam.IsChecked == true ? "" : explanation;
+#else
                 portDescription.Text = explanation;
+#endif
                 ShowMessage($"Steckt aktuell auf {options[model.Jumpers[index]]}.");
                 return;
             }
@@ -243,6 +266,9 @@ internal sealed partial class WorkbenchWindow
             lock (model.Gate) model.Pots[index] = slider.Value;
             Update();
         };
+#if PUT4
+        resetControls.Add(() => slider.Value = model.Pots[index]);
+#endif
         Update();
         Place(board, slider, point.X - 35, point.Y + 33, 2);
     }
@@ -256,6 +282,9 @@ internal sealed partial class WorkbenchWindow
             ToolTip = $"{key} legt DIO{index} auf +5 V." };
         AutomationProperties.SetName(toggle, $"Taster {key}, DIO{index}");
         toggle.Click += (_, _) => { lock (model.Gate) model.Buttons[index] = toggle.IsChecked == true; };
+#if PUT4
+        resetControls.Add(() => toggle.IsChecked = model.Buttons[index]);
+#endif
         Place(board, toggle, point.X - 16, point.Y - 13, 2);
     }
 
@@ -328,6 +357,9 @@ internal sealed partial class WorkbenchWindow
                 issue is not null ? "Grenzwert prüfen" : !model.Adapter ? "Adapter abgezogen" : "Steckwerkbank bereit";
             status.Foreground = Theme(good ? "Ready" : "Warning");
             statePill.Background = Theme(good ? "ReadySurface" : "WarningSurface");
+#if PUT4
+            UpdateFirstStep(circuit);
+#endif
             UpdateLabViewStatus();
         }
         finally { Monitor.Exit(model.Gate); }
@@ -340,6 +372,9 @@ internal sealed partial class WorkbenchWindow
         {
             null => "Wartet auf eine Anfrage aus LabVIEW",
             { Operation: "OHM", Status: -3 } => "DMM · Messkreis offen oder außerhalb des Bereichs",
+#if PUT4
+            { Operation: "AI", Status: -3 } when displayedInputIssue is { } open => open.Message,
+#endif
             { Status: < 0 } => $"Auftrag fehlgeschlagen ({activity.Status}) · {activity.Channel}",
             { Status: 1 } => $"Messbereich erreicht · {activity.Channel}",
             { ResistanceOhms: double ohms } => $"DMM: {ohms:G} Ω · Prüfpfad VΩ+ → COM",
@@ -363,7 +398,11 @@ internal sealed partial class WorkbenchWindow
         var reading = server.LastAnalogReading;
         lastAnalogRead.Text = reading switch
         {
+#if PUT4
+            null => "Noch keine AI-Messung aus LabVIEW.",
+#else
             null => "AI-Messung ausstehend. Starte den Messassistenten in LabVIEW.",
+#endif
             { SampleCount: > 0 } => $"Letzte AI-Messung · {reading.Channel}\n{reading.SampleCount} Werte, ca. {reading.Minimum:0.##} bis {reading.Maximum:0.##} V"
                 + (reading.Status == 1 ? " · begrenzt" : ""),
             { Status: -3 } => $"Letzte AI-Messung · {reading.Channel}\nSignalweg oder Messbezug fehlt (−3).",
@@ -385,8 +424,14 @@ internal sealed partial class WorkbenchWindow
             double bow = Math.Clamp((b - a).Length / 5, 25, 85);
             bool lift = Math.Max(a.Y, b.Y) > BoardHeight - 65 || i % 2 == 1;
             if (lift) bow = -bow;
+            var controlA = new Point(a.X, a.Y + bow);
+            var controlB = new Point(b.X, b.Y + bow);
+#if PUT4
+            if (FirstStep.IsNullModem(cable.A, cable.B))
+                controlA.Y = controlB.Y = FirstStepTop + FirstStepHeight - 5;
+#endif
             var curve = new PathFigure { StartPoint = a };
-            curve.Segments.Add(new BezierSegment(new Point(a.X, a.Y + bow), new Point(b.X, b.Y + bow), b, true));
+            curve.Segments.Add(new BezierSegment(controlA, controlB, b, true));
             var geometry = new PathGeometry([curve]);
             var color = ColorOf(CableColors[i % CableColors.Length]);
             bool faulted = cable.Fault != CableFault.Intact;
@@ -420,7 +465,13 @@ internal sealed partial class WorkbenchWindow
         {
             Socket socket = Bench.Sockets[id];
             string? signal = displayedIssue?.Signal;
-            bool affected = signal is not null && (signal == socket.Signal || signal == socket.Shield ||
+            bool affected =
+#if PUT4
+                displayedInputIssue?.Signal is { } open && (open == socket.Signal || open == socket.Shield ||
+                    open is "AI0" or "AI1" &&
+                    (socket.Signal == open + "+" || socket.Signal == open + "-" || socket.Shield == open + "-")) ||
+#endif
+                signal is not null && (signal == socket.Signal || signal == socket.Shield ||
                 signal == "DMM+" && socket.Signal == "DMM-" ||
                 signal == "AI0+" && socket.Signal == "EXT0" && model.Jumpers[3] == 1 ||
                 signal == "AI1+" && socket.Signal == "EXT1" && model.Jumpers[4] == 1);
@@ -432,6 +483,9 @@ internal sealed partial class WorkbenchWindow
 
     private static string Describe(Socket socket)
     {
+#if PUT4
+        if (DescribeFirstStepPort(socket.Id) is { } description) return description;
+#endif
         if (socket.Id.StartsWith("Widerstand", StringComparison.Ordinal))
             return "Ein Ende des Prüfwiderstands. Der Widerstand ist zwischen A und B angeschlossen.";
         if (socket.Id.StartsWith("DMM", StringComparison.Ordinal))

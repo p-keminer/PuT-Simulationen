@@ -1,4 +1,4 @@
-# PuT-Simulationen Anleitung
+# PuT-3 Anleitung
 
 <div align="center">
 
@@ -17,7 +17,7 @@
 [![Grenzwerte](https://img.shields.io/badge/Grenzwerte-24292f?style=for-the-badge)](#hardwaregrenzen)
 [![Versuch](https://img.shields.io/badge/Versuch-24292f?style=for-the-badge)](#versuch)
 [![Tests](https://img.shields.io/badge/Tests-24292f?style=for-the-badge)](#tests)
-[![README](https://img.shields.io/badge/README-24292f?style=for-the-badge)](README.md#deutsch)
+[![README](https://img.shields.io/badge/README-24292f?style=for-the-badge)](../README.md#deutsch)
 
 </div>
 
@@ -25,8 +25,8 @@
 
 #### Start
 
-1. `PuT-3\Start\PuT3.exe` öffnen. Wenn die Datei fehlt, den [Build-Befehl](README.md#start) ausführen.
-2. In LabVIEW 2026 [Virtual DAQ Signal erfassen.vi](PuT-3/LabVIEW/Virtual%20DAQ%20Signal%20erfassen.vi) öffnen. Messart und physikalischen Kanal wählen und das VI starten. Die Werkbank zeigt den letzten Auftrag an. Für eine gültige Messung den passenden Messkreis stecken.
+1. `PuT-3\Start\PuT3.exe` öffnen. Wenn die Datei fehlt, den [Build-Befehl](../README.md#start) ausführen.
+2. In LabVIEW 2026 [Virtual DAQ Signal erfassen.vi](LabVIEW/Virtual%20DAQ%20Signal%20erfassen.vi) öffnen. Messart und physikalischen Kanal wählen und das VI starten. Die Werkbank zeigt den letzten Auftrag an. Für eine gültige Messung den passenden Messkreis stecken.
 3. In **Erkunden** einen Anschluss anklicken, um seine Funktion zu sehen. In **Verdrahten** zwei Anschlüsse anklicken, um eine Leitung zu stecken. Klicke auf ein Kabel im Bild oder wähle es unter **Leitungen**. **Leitung entfernen** oder **Entf** löscht die Auswahl. Den Kabeldefekt stellst du bei der ausgewählten Leitung ein. Die Jumperstellung änderst du direkt am Jumper.
 4. Für dein eigenes Blockdiagramm **Virtual DAQ** aus der Express-Palette verwenden. Die SubVIs aus `PuT-3\LabVIEW\Bausteine` stehen für direkte Aufrufe zur Verfügung.
 
@@ -45,7 +45,7 @@ Für Versuchsteil 2 **Virtual DAQ** in dein eigenes Blockdiagramm setzen. Im Dia
 
 Zum Prüfen einer digitalen Ausgabe **Virtual DAQ Signal erfassen.vi** öffnen und **DO Schreiben**, `myDAQ1/port0` und **Ausgabewerte[0]** = `5` einstellen. Das VI einmal ausführen. Bei geschlossenem J7 und freien DIO-Anschlüssen leuchten D0 und D2. Die kleine Zahl links am Array ist sein Index.
 
-Für die Express-Palette den [Installationsbefehl aus der README](README.md#start) ausführen. Das Skript erkennt eine Standardinstallation von LabVIEW 2026 und kann mit `-LabVIEWRoot` auf einen anderen Installationsordner gesetzt werden. Es sichert ersetzte Dateien unter `%LOCALAPPDATA%\PuT-Simulationen\LabVIEW-Sicherungen`. Falls Windows den Schreibzugriff verweigert, den Befehl in einer als Administrator gestarteten PowerShell wiederholen. Nach dem Neustart im Blockdiagramm rechtsklicken und gegebenenfalls unten den Doppelpfeil anklicken. Unter **Eigene Bibliotheken → Eigene Bibliotheken (Express) → PuT3 → paletteMenu** das blaue **Virtual DAQ** auswählen. [NI-Anleitung für Express-VIs](https://www.ni.com/docs/en-US/bundle/labview/page/creating-express-vis.html)
+Für die Express-Palette den [Installationsbefehl aus der README](../README.md#start) ausführen. Das Skript erkennt eine Standardinstallation von LabVIEW 2026 und kann mit `-LabVIEWRoot` auf einen anderen Installationsordner gesetzt werden. Es sichert ersetzte Dateien unter `%LOCALAPPDATA%\PuT-Simulationen\LabVIEW-Sicherungen`. Falls Windows den Schreibzugriff verweigert, den Befehl in einer als Administrator gestarteten PowerShell wiederholen. Nach dem Neustart im Blockdiagramm rechtsklicken und gegebenenfalls unten den Doppelpfeil anklicken. Unter **Eigene Bibliotheken → Eigene Bibliotheken (Express) → PuT3 → paletteMenu** das blaue **Virtual DAQ** auswählen. [NI-Anleitung für Express-VIs](https://www.ni.com/docs/en-US/bundle/labview/page/creating-express-vis.html)
 
 #### Adressen
 
@@ -127,8 +127,8 @@ Die C#-Prüfungen umfassen unter anderem Steckverbindungen, Kontaktflächen, Kab
 [![Limits](https://img.shields.io/badge/Limits-24292f?style=for-the-badge)](#hardware-limits)
 [![Exercise](https://img.shields.io/badge/Exercise-24292f?style=for-the-badge)](#exercise)
 [![Tests](https://img.shields.io/badge/Tests-24292f?style=for-the-badge)](#verification)
-[![README](https://img.shields.io/badge/README-24292f?style=for-the-badge)](README.md#english)
-[![Top](https://img.shields.io/badge/Top-24292f?style=for-the-badge)](#put-simulationen-anleitung)
+[![README](https://img.shields.io/badge/README-24292f?style=for-the-badge)](../README.md#english)
+[![Top](https://img.shields.io/badge/Top-24292f?style=for-the-badge)](#put-3-anleitung)
 
 </div>
 
@@ -136,8 +136,8 @@ Die C#-Prüfungen umfassen unter anderem Steckverbindungen, Kontaktflächen, Kab
 
 #### Setup
 
-1. Launch `PuT-3\Start\PuT3.exe`. If you are starting from a checkout, [build the app first](README.md#start).
-2. Open [Virtual DAQ Signal erfassen.vi](PuT-3/LabVIEW/Virtual%20DAQ%20Signal%20erfassen.vi) in LabVIEW 2026. Pick a measurement type and physical channel and run the VI. The bench shows the latest request. Wire the relevant circuit to obtain a reading.
+1. Launch `PuT-3\Start\PuT3.exe`. If you are starting from a checkout, [build the app first](../README.md#start).
+2. Open [Virtual DAQ Signal erfassen.vi](LabVIEW/Virtual%20DAQ%20Signal%20erfassen.vi) in LabVIEW 2026. Pick a measurement type and physical channel and run the VI. The bench shows the latest request. Wire the relevant circuit to obtain a reading.
 3. Select **Erkunden** (Explore) and click a connector to inspect it. Under **Verdrahten** (Wire), click two connectors to add a lead. Click a lead on the bench or select it in the lead list. **Leitung entfernen** (Remove lead) or **Delete** removes the selected lead. Set a cable fault in the selected lead’s options. Click a jumper to change its position.
 4. Use **Virtual DAQ** from the Express palette in your own block diagram. The subVIs in `PuT-3\LabVIEW\Bausteine` are available for direct calls.
 
@@ -156,7 +156,7 @@ For Part 2, place **Virtual DAQ** in your own block diagram. Select **DMM Widers
 
 To try a digital output, open **Virtual DAQ Signal erfassen.vi** and set **DO Schreiben**, `myDAQ1/port0` and **Ausgabewerte[0]** = `5`, then run it once. With J7 installed and the DIO terminals free, D0 and D2 light up. The small number on the left is the array index.
 
-Run the [palette installer from the README](README.md#start). It finds the standard LabVIEW 2026 installation. Use `-LabVIEWRoot` for a custom installation directory. It backs up replaced files under `%LOCALAPPDATA%\PuT-Simulationen\LabVIEW-Sicherungen`. If Windows denies write access, run the command from an elevated PowerShell. After restarting, right-click the block diagram and expand the palette with the double arrow if needed. Choose the blue **Virtual DAQ** icon under **User Libraries → Express User Libraries → PuT3 → paletteMenu**. [NI guide to creating Express VIs](https://www.ni.com/docs/en-US/bundle/labview/page/creating-express-vis.html)
+Run the [palette installer from the README](../README.md#start). It finds the standard LabVIEW 2026 installation. Use `-LabVIEWRoot` for a custom installation directory. It backs up replaced files under `%LOCALAPPDATA%\PuT-Simulationen\LabVIEW-Sicherungen`. If Windows denies write access, run the command from an elevated PowerShell. After restarting, right-click the block diagram and expand the palette with the double arrow if needed. Choose the blue **Virtual DAQ** icon under **User Libraries → Express User Libraries → PuT3 → paletteMenu**. [NI guide to creating Express VIs](https://www.ni.com/docs/en-US/bundle/labview/page/creating-express-vis.html)
 
 #### Channels
 

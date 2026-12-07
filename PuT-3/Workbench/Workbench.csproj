@@ -7,8 +7,5 @@
     <Nullable>enable</Nullable>
     <AssemblyName>PuT3</AssemblyName>
   </PropertyGroup>
-  <ItemGroup>
-    <Resource Include="Assets\anschluesse.json"/>
-    <Resource Include="Assets\steckwerkbank.png"/>
-  </ItemGroup>
+  <Import Project="../../Gemeinsam/Workbench/Workbench.props"/>
 </Project>

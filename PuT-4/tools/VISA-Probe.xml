@@ -1,0 +1,14 @@
+<VI _name="PuT4 VISA Probe.vi" description="Isolierter Transporttest gegen die serielle PuT-4-Geraetegegenstelle.">
+  <Constant uid="1001" uid_parent="root" type="ref{Visa.Instr}" value="@RESOURCE@" outputs="value:1001.value" />
+  <Constant uid="1002" uid_parent="root" type="uint32" value="1500" outputs="value:1002.value" />
+  <Call uid="1003" uid_parent="root" target="VISA Configure Serial Port" inputs="VISA resource name:1001.value,timeout (10sec):1002.value" outputs="VISA resource name out:1003.out0,error out:1003.out1" adapt="true" instance="VISA Configure Serial Port (Instr).vi" />
+  <Constant uid="1005" uid_parent="root" type="string" value="*IDN?\0A" outputs="value:1005.value" />
+  <Node uid="1006" uid_parent="root" _name="VISA Write" inputs="error in (no error):1003.out1,write buffer:1005.value,VISA resource name:1003.out0" outputs="error out:1006.out0,VISA resource name out:1006.out1" />
+  <Constant uid="1007" uid_parent="root" type="uint32" value="17" outputs="value:1007.value" />
+  <Node uid="1008" uid_parent="root" _name="VISA Read" inputs="error in (no error):1006.out0,byte count:1007.value,VISA resource name:1006.out1" outputs="error out:1008.out0,read buffer:1008.out1,VISA resource name out:1008.out2" />
+  <Node uid="1009" uid_parent="root" _name="VISA Close" inputs="error in (no error):1008.out0,VISA resource name:1008.out2" outputs="error out:1009.out0" />
+  <Indicator uid="1010" uid_parent="root" _name="Error" type="cluster{bool.status,int32.code,string.source}" value="[false,0,]" inputs="value:1009.out0" />
+  <Indicator uid="1011" uid_parent="root" _name="Response" type="string" value="" inputs="value:1008.out1" />
+</VI>
+<?lvmcp pane="4815" ?>
+<?lvmcp calllink uid="1003" tp="0" path="&lt;vilib&gt;|Instr|_visa.llb|VISA Configure Serial Port (Instr).vi"?>

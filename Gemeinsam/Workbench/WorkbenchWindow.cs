@@ -61,7 +61,11 @@ internal sealed partial class WorkbenchWindow : Window
         model = bench;
         server = transport;
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = PackUri("WorkbenchTheme.xaml") });
+#if PUT4
+        Title = "PuT-4 · Virtuelle Steckwerkbank";
+#else
         Title = "PuT-3 · Virtuelle Steckwerkbank";
+#endif
         Width = Math.Min(1520, SystemParameters.WorkArea.Width);
         Height = Math.Min(965, SystemParameters.WorkArea.Height);
         MinWidth = 850;
@@ -87,6 +91,17 @@ internal sealed partial class WorkbenchWindow : Window
         workspace.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         workspace.Margin = new Thickness(22, 16, 22, 20);
         BuildStation();
+#if PUT4
+        stationScroll.Content = station;
+        workspace.Children.Add(stationScroll);
+        sidebar = BuildSidebar();
+        sidebarScroll.Content = sidebar;
+        workspace.Children.Add(sidebarScroll);
+        pageScroll = new ScrollViewer { Content = workspace, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        pageScroll.SizeChanged += (_, e) => LayoutStation(e.NewSize.Width);
+        LayoutStation(Width);
+        root.Children.Add(pageScroll);
+#else
         workspace.Children.Add(station);
         sidebar = BuildSidebar();
         workspace.Children.Add(sidebar);
@@ -95,6 +110,7 @@ internal sealed partial class WorkbenchWindow : Window
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         scroll.SizeChanged += (_, e) => LayoutStation(e.NewSize.Width);
         root.Children.Add(scroll);
+#endif
         Content = root;
 
         SetPortHelp(null);
@@ -120,9 +136,21 @@ internal sealed partial class WorkbenchWindow : Window
     private UIElement BuildHeader()
     {
         var left = new StackPanel();
-        left.Children.Add(new TextBlock { Text = "PuT‑3  /  STECKWERKBANK", FontSize = 11,
+        left.Children.Add(new TextBlock { Text =
+#if PUT4
+            "PuT‑4  /  STECKWERKBANK",
+#else
+            "PuT‑3  /  STECKWERKBANK",
+#endif
+            FontSize = 11,
             FontWeight = FontWeights.SemiBold, Foreground = Theme("Ready"), Margin = new Thickness(0, 0, 0, 2) });
-        left.Children.Add(new TextBlock { Text = "NI myDAQ & miniAdap‑1", FontSize = 26,
+        left.Children.Add(new TextBlock { Text =
+#if PUT4
+            "myDAQ · miniAdap‑1 · PT First Step V2",
+#else
+            "NI myDAQ & miniAdap‑1",
+#endif
+            FontSize = 26,
             FontWeight = FontWeights.SemiBold, FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI") });
 
         var right = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
@@ -131,6 +159,14 @@ internal sealed partial class WorkbenchWindow : Window
         lastRequest.Margin = new Thickness(0, 4, 0, 0);
         right.Children.Add(statePill);
         right.Children.Add(lastRequest);
+#if PUT4
+        var navigation = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        navigation.Children.Add(Action("myDAQ / Adapter", () => { pageScroll.ScrollToTop(); stationScroll.ScrollToTop(); }));
+        navigation.Children.Add(Action("First Step", () => firstStepArtwork.BringIntoView()));
+        navigation.Children.Add(Action("COM", () => serialPanel.BringIntoView()));
+        navigation.Children.Add(Action("DAQ", () => daqPanel.BringIntoView()));
+        right.Children.Add(navigation);
+#endif
         var content = new DockPanel();
         DockPanel.SetDock(left, Dock.Left);
         content.Children.Add(left);
@@ -198,14 +234,28 @@ internal sealed partial class WorkbenchWindow : Window
         bool stacked = width < 1210;
         workspace.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
         workspace.ColumnDefinitions[1].Width = new GridLength(stacked ? 0 : 325);
+#if PUT4
+        workspace.RowDefinitions[0].Height = stacked ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+        Grid.SetRow(sidebarScroll, stacked ? 1 : 0);
+        Grid.SetColumn(sidebarScroll, stacked ? 0 : 1);
+        sidebar.Margin = stacked ? new Thickness(0, 12, 0, 0) : new Thickness(13, 0, 0, 0);
+        pageScroll.VerticalScrollBarVisibility = stacked ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        stationScroll.VerticalScrollBarVisibility = sidebarScroll.VerticalScrollBarVisibility =
+            stacked ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
+#else
         Grid.SetRow(sidebar, stacked ? 1 : 0);
         Grid.SetColumn(sidebar, stacked ? 0 : 1);
         sidebar.Margin = stacked ? new Thickness(0, 12, 0, 0) : new Thickness(14, 0, 0, 0);
+#endif
     }
 
     private Border BuildSidebar()
     {
         var side = new StackPanel();
+#if PUT4
+        side.Children.Add(BuildSerialPanel());
+        side.Children.Add(Separator());
+#endif
         var connector = new StackPanel();
         connector.Children.Add(SectionHeading("Anschluss"));
         portTitle.Margin = new Thickness(0, 4, 0, 3);
@@ -275,6 +325,14 @@ internal sealed partial class WorkbenchWindow : Window
         var deviceControls = new StackPanel();
         var usb = new CheckBox { Content = "USB angeschlossen", IsChecked = model.Usb };
         var adapter = new CheckBox { Content = "miniAdap‑1 aufgesteckt", IsChecked = model.Adapter };
+#if PUT4
+        resetControls.Add(() =>
+        {
+            usb.IsChecked = model.Usb;
+            adapter.IsChecked = model.Adapter;
+            resistors.SelectedIndex = Array.IndexOf(values, model.Resistance);
+        });
+#endif
         usb.Click += (_, _) =>
         {
             lock (model.Gate) { model.Usb = usb.IsChecked == true; if (!model.Usb) model.ResetOutputs(); }
@@ -304,7 +362,9 @@ internal sealed partial class WorkbenchWindow : Window
         side.Children.Add(new Expander { Header = "Gerätezustand", Content = deviceControls,
             Margin = new Thickness(0, 6, 0, 2), IsExpanded = true });
         side.Children.Add(Separator());
+#if !PUT4
         side.Children.Add(BuildGuide());
+#endif
         return new Border { Background = Theme("Card"), BorderBrush = Theme("Rule"), BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(10), Padding = new Thickness(13, 12, 13, 13), Child = side,
             VerticalAlignment = VerticalAlignment.Top };
@@ -313,6 +373,22 @@ internal sealed partial class WorkbenchWindow : Window
     private StackPanel BuildLabViewStatus()
     {
         var panel = new StackPanel();
+#if PUT4
+        daqPanel = panel;
+        panel.Children.Add(SectionHeading("DAQ in LabVIEW"));
+        panel.Children.Add(Action("PuT‑4-DAQ-VIs im Ordner zeigen", OpenDaqLibrary));
+        panel.Children.Add(new TextBlock { Text = "In Bausteine zuerst „DAQ Messauftrag einstellen“, dann „DAQ Daten lesen und schreiben“ verwenden.",
+            FontSize = 12, Foreground = Theme("Quiet"), TextWrapping = TextWrapping.Wrap });
+        var channels = new StackPanel { Margin = new Thickness(0, 5, 0, 5) };
+        foreach (string entry in new[] { "AI Spannung  ·  myDAQ1/ai0", "AO Spannung  ·  myDAQ1/ao1", "DO Schreiben ·  myDAQ1/port0/line5" })
+            channels.Children.Add(new TextBlock { Text = entry, FontFamily = new FontFamily("Consolas"), FontSize = 12,
+                TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(channels);
+        exam.Click += (_, _) => channels.Visibility = exam.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
+        inputStatus.Foreground = Theme("Warning");
+        AutomationProperties.SetLiveSetting(inputStatus, AutomationLiveSetting.Polite);
+        panel.Children.Add(inputStatus);
+#else
         panel.Children.Add(SectionHeading("LabVIEW"));
         panel.Children.Add(new TextBlock { Text = "Adresse im Feld „Physikalischer Kanal“ eingeben.",
             FontSize = 12, Foreground = Theme("Quiet"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 5) });
@@ -323,6 +399,7 @@ internal sealed partial class WorkbenchWindow : Window
                 FontSize = 13, Margin = new Thickness(0, 1, 0, 2) });
         }
         panel.Children.Add(channelList);
+#endif
         outputState.Margin = new Thickness(0, 6, 0, 2);
         outputState.FontWeight = FontWeights.SemiBold;
         lastAnalogRead.FontSize = 12;
@@ -389,6 +466,9 @@ internal sealed partial class WorkbenchWindow : Window
         portTitle.Text = socket.Id;
         portDescription.Text = Describe(socket);
         instruction.Text = explore.IsChecked == true ? "Zum Stecken wechselst du zu Verdrahten." :
+#if PUT4
+            FirstStep.IsSerialConnector(socket) ? "Wähle die RS-232-Buchse am anderen Gerät, um das Nullmodemkabel zu stecken." :
+#endif
             socket.Shield is null ? "Wähle jetzt den zweiten Anschluss. Esc bricht die Auswahl ab." :
             "Wähle eine zweite BNC-Buchse. Die Leitung verbindet Innenleiter und Schirm.";
     }
@@ -417,6 +497,14 @@ internal sealed partial class WorkbenchWindow : Window
             return;
         }
         Socket other = Bench.Sockets[selected];
+#if PUT4
+        bool nullModem = FirstStep.IsNullModem(socket, other);
+        if (!nullModem && (FirstStep.IsSerialConnector(socket) || FirstStep.IsSerialConnector(other)))
+        {
+            ShowMessage("Für das Nullmodemkabel brauchst du die RS-232-Buchsen am PC und am First Step.");
+            return;
+        }
+#endif
         if ((other.Shield is null) != (socket.Shield is null))
         {
             ShowMessage("Für eine BNC-Leitung brauchst du zwei BNC-Buchsen. Wähle eine andere Buchse.");
@@ -426,6 +514,15 @@ internal sealed partial class WorkbenchWindow : Window
         int index;
         lock (model.Gate)
         {
+#if PUT4
+            bool usesBreakoutPin = FirstStep.IsSerialPin(socket) || FirstStep.IsSerialPin(other);
+            if ((nullModem && model.Cables.Any(c => FirstStep.IsSerialPin(c.A) || FirstStep.IsSerialPin(c.B))) ||
+                (usesBreakoutPin && model.Cables.Any(c => FirstStep.IsNullModem(c.A, c.B))))
+            {
+                ShowMessage("Die RS-232-Buchsen sind bereits belegt. Entferne das Nullmodemkabel oder die einzelnen RS-232-Leitungen.");
+                return;
+            }
+#endif
             if (model.Cables.Any(c => (c.A == other && c.B == socket) || (c.B == other && c.A == socket)))
             {
                 ShowMessage("Diese Leitung ist bereits gesteckt.");
@@ -445,7 +542,11 @@ internal sealed partial class WorkbenchWindow : Window
         SetPortHelp(socket);
         RefreshCables(index);
         ReadBoard();
-        ShowMessage("Leitung gesteckt. Klicke auf ein Kabel oder wähle es unter Leitungen.");
+        ShowMessage(
+#if PUT4
+            nullModem ? "Nullmodemkabel gesteckt. RX, TX und GND sind verbunden." :
+#endif
+            "Leitung gesteckt. Klicke auf ein Kabel oder wähle es unter Leitungen.");
     }
 
     private void ResetSelection()
@@ -562,5 +663,5 @@ internal sealed partial class WorkbenchWindow : Window
         return brush;
     }
 
-    private static Uri PackUri(string path) => new($"/PuT3;component/{path}", UriKind.Relative);
+    private static Uri PackUri(string path) => new($"/{typeof(WorkbenchWindow).Assembly.GetName().Name};component/{path}", UriKind.Relative);
 }

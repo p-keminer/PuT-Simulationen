@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "First Step · C-Firmware 2006",
+  "provenance": "Formatstrings aus FS_V2_Firmware.c mit LF. UART-Einstellungen aus Skript 11. Laufzeitbibliothek und Drahtformat nicht verifiziert.",
+  "serial": { "baudRate": 9600, "dataBits": 8, "parity": "none", "stopBits": "one", "flowControl": "none" },
+  "framing": { "mode": "fixedLength", "length": 1 },
+  "rules": [
+    { "match": "P", "reply": { "fields": [{ "source": "adcVolts", "channel": 6, "width": 5 }, { "source": "adcVolts", "channel": 7, "width": 5 }], "separatorHex": "20 3B 20", "suffixHex": "20", "endHex": "0A" } },
+    { "match": "M", "reply": { "fields": [{ "source": "adcVolts", "channel": 6, "width": 5 }], "endHex": "0A" } },
+    { "match": "D", "reply": { "fields": [{ "source": "adcVolts", "channel": 0, "width": 5 }], "endHex": "0A" } },
+    { "match": "T", "reply": { "fields": [{ "source": "adcVolts", "channel": 0, "width": 5 }, { "source": "button" }], "separatorHex": "3B 21", "endHex": "0A" } }
+  ]
+}

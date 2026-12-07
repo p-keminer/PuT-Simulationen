@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "PuT-4 · WS2025/26 · h / S",
+  "provenance": "Versuchsvorlage PuT-4_4, Stand WS2025/26, S. 4–5: h fordert einen String an, S einen Messwert mit Tasterzustand. Antworttext, Dezimalpunkt, Semikolon und CRLF folgen dem bisherigen Übungsformat der Simulation. Die Originalbytes sind in der Vorlage nicht angegeben.",
+  "serial": { "baudRate": 9600, "dataBits": 8, "parity": "none", "stopBits": "one", "flowControl": "none" },
+  "framing": { "mode": "fixedLength", "length": 1 },
+  "rules": [
+    { "match": "h", "reply": { "fields": [{ "source": "text", "value": "PT First Step V2" }], "endHex": "0D 0A" } },
+    {
+      "match": "S",
+      "reply": {
+        "fields": [{ "source": "adcVolts", "channel": 0, "digits": 3, "decimal": "." }, { "source": "button" }],
+        "separatorHex": "3B",
+        "endHex": "0D 0A"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Gemeinsam"/>
+    <Page Include="$(MSBuildThisFileDirectory)WorkbenchTheme.xaml" Link="WorkbenchTheme.xaml"/>
+    <Resource Include="$(MSBuildThisFileDirectory)Assets/anschluesse.json;$(MSBuildThisFileDirectory)Assets/steckwerkbank.png" Link="Assets/%(Filename)%(Extension)"/>
+  </ItemGroup>
+</Project>
